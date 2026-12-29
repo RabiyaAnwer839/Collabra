@@ -1,0 +1,6 @@
+{
+  "name": "COLLABRA",
+  "description": "Where Brands Meet Influence. Fashion-editorial influencer marketing agency connecting ambitious brands with relevant creators across Pakistan and international markets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

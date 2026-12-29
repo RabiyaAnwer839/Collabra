@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sage: #DBE8D8;
+  --color-sage-deep: #C9DAC5;
+  --color-sage-light: #EAF1E8;
+  --color-ivory: #F6F5F0;
+  --color-ivory-warm: #EFECE3;
+  --color-teal: #01949A;
+  --color-teal-dark: #01757A;
+  --color-charcoal: #161B1A;
+  --color-charcoal-soft: #232A28;
+  --color-muted: #525E59;
+
+  --font-display: "Bodoni Moda", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-condensed: "Barlow Condensed", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+    background-color: #DBE8D8;
+    color: #161B1A;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #01949A;
+    outline-offset: 3px;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-display);
+}
+
+.font-condensed {
+  font-family: var(--font-condensed);
+}
+
+.editorial-grid-lines-dark {
+  background-image: linear-gradient(
+    to right,
+    rgba(246, 245, 240, 0.06) 1px,
+    transparent 1px
+  );
+  background-size: 25% 100%;
+}
+
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 28s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-left-slow {
+  animation: marquee-left 36s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-right-slow {
+  animation: marquee-right 42s linear infinite;
+  will-change: transform;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
