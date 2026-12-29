@@ -11,8 +11,6 @@ export const SITE_CONFIG = {
   whatsappDisplay: '+92 319 8352738',
   whatsappDefaultMessage:
     "Hi COLLABRA, I'd love to discuss an influencer collaboration or brand campaign.",
-  // Optional: set VITE_INQUIRY_ENDPOINT in .env to wire direct POST JSON submissions
-  inquiryEndpoint: import.meta.env.VITE_INQUIRY_ENDPOINT || '',
   socials: [
     { label: 'Instagram', href: 'https://www.instagram.com/collabra.official' },
     { label: 'TikTok', href: 'https://tiktok.com' },

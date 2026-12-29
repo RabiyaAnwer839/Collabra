@@ -1,14 +1,12 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Check, Copy, Mail, MessageCircle } from 'lucide-react';
 import { INTEREST_OPTIONS } from '../data/content';
 import { SITE_CONFIG, buildWhatsAppUrl } from '../config/site';
 import {
   InquiryPayload,
-  buildMailtoInquiryUrl,
   buildWhatsAppInquiryUrl,
   formatInquirySummary,
-  submitInquiry,
 } from '../lib/inquiryService';
 import { PixelSpark } from './PixelAccents';
 
@@ -28,13 +26,11 @@ const INITIAL_FORM: InquiryPayload = {
 export const Contact: React.FC = () => {
   const [form, setForm] = useState<InquiryPayload>(INITIAL_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [outcome, setOutcome] = useState<
-    | { type: 'idle' }
-    | { type: 'submitted' }
-    | { type: 'handoff'; reason?: string }
-  >({ type: 'idle' });
+  const [readyForWhatsApp, setReadyForWhatsApp] = useState(false);
+  const whatsappLinkRef = useRef<HTMLAnchorElement>(null);
+
+  const whatsappUrl = buildWhatsAppInquiryUrl(form);
 
   const validate = (): boolean => {
     const next: FormErrors = {};
@@ -56,39 +52,24 @@ export const Contact: React.FC = () => {
     return Object.keys(next).length === 0;
   };
 
-  const handleChange = (
-    field: keyof InquiryPayload,
-    value: string
-  ) => {
+  const handleChange = (field: keyof InquiryPayload, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
-    if (outcome.type !== 'idle') {
-      setOutcome({ type: 'idle' });
+    if (readyForWhatsApp) {
+      setReadyForWhatsApp(false);
     }
   };
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!validate()) return;
 
-    setIsSubmitting(true);
-    const result = await submitInquiry(form);
-    setIsSubmitting(false);
-
-    if (result.status === 'submitted') {
-      setOutcome({ type: 'submitted' });
-      setForm(INITIAL_FORM);
-    } else if (result.status === 'endpoint-unconfigured') {
-      setOutcome({
-        type: 'handoff',
-        reason:
-          'Direct email delivery is not connected yet on this preview. Your validated inquiry is ready below—send it instantly via Email, WhatsApp, or copy it directly.',
-      });
-    } else {
-      setOutcome({ type: 'handoff', reason: result.message });
-    }
+    setReadyForWhatsApp(true);
+    requestAnimationFrame(() => {
+      whatsappLinkRef.current?.click();
+    });
   };
 
   const handleCopy = async () => {
@@ -341,60 +322,54 @@ export const Contact: React.FC = () => {
               <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="inline-flex items-center justify-center gap-2.5 bg-[#01949A] text-[#F6F5F0] px-8 py-4 text-[15px] font-semibold tracking-[0.02em] hover:bg-[#DBE8D8] hover:text-[#161B1A] transition-colors duration-200 disabled:opacity-60 cursor-pointer group"
+                  className="inline-flex items-center justify-center gap-2.5 bg-[#01949A] text-[#F6F5F0] px-8 py-4 text-[15px] font-semibold tracking-[0.02em] hover:bg-[#DBE8D8] hover:text-[#161B1A] transition-colors duration-200 cursor-pointer group"
                 >
-                  <span>{isSubmitting ? 'Preparing Inquiry...' : 'Send Inquiry'}</span>
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Send on WhatsApp</span>
                   <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </button>
 
                 <span className="text-[13px] text-[#DBE8D8]/60">
-                  Required fields marked with *
+                  Opens directly in WhatsApp · * required
                 </span>
               </div>
 
-              {/* Honest Submission / Handoff Feedback */}
-              <AnimatePresence>
-                {outcome.type === 'submitted' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    className="border border-[#01949A] bg-[#01949A]/15 p-5 text-[15px] text-[#F6F5F0]"
-                    role="status"
-                  >
-                    Inquiry delivered through the configured endpoint. Thank you for reaching out to
-                    COLLABRA.
-                  </motion.div>
-                )}
+              {/* Hidden anchor used to launch WhatsApp cleanly on valid submit without window.open */}
+              <a
+                ref={whatsappLinkRef}
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+              >
+                Open WhatsApp
+              </a>
 
-                {outcome.type === 'handoff' && (
+              {/* WhatsApp Ready Confirmation */}
+              <AnimatePresence>
+                {readyForWhatsApp && (
                   <motion.div
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
-                    className="border border-[#DBE8D8]/30 bg-[#161B1A] p-6 space-y-4"
+                    className="border border-[#01949A] bg-[#161B1A] p-6 space-y-4"
                     role="status"
                   >
                     <p className="text-[15px] leading-[1.6] text-[#DBE8D8]">
-                      {outcome.reason}
+                      Your inquiry is ready for WhatsApp. If it didn&apos;t open automatically, tap
+                      below to send it to {SITE_CONFIG.whatsappDisplay}.
                     </p>
                     <div className="flex flex-wrap items-center gap-3">
                       <a
-                        href={buildMailtoInquiryUrl(form)}
-                        className="inline-flex items-center gap-2 bg-[#F6F5F0] text-[#161B1A] px-4 py-2.5 text-[13px] font-semibold hover:bg-[#01949A] hover:text-[#F6F5F0] transition-colors"
-                      >
-                        <Mail className="w-4 h-4" />
-                        <span>Open in Email</span>
-                      </a>
-                      <a
-                        href={buildWhatsAppInquiryUrl(form)}
+                        href={whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 border border-[#01949A] text-[#DBE8D8] px-4 py-2.5 text-[13px] font-semibold hover:bg-[#01949A] hover:text-[#F6F5F0] transition-colors"
+                        className="inline-flex items-center gap-2 bg-[#01949A] text-[#F6F5F0] px-5 py-2.5 text-[13px] font-semibold hover:bg-[#DBE8D8] hover:text-[#161B1A] transition-colors"
                       >
                         <MessageCircle className="w-4 h-4" />
-                        <span>Send via WhatsApp</span>
+                        <span>Open WhatsApp</span>
                       </a>
                       <button
                         type="button"
