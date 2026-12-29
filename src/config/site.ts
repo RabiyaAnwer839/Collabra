@@ -5,16 +5,16 @@
 export const SITE_CONFIG = {
   brandName: 'COLLABRA',
   tagline: 'Where Brands Meet Influence.',
-  email: 'hello@collabra.agency',
-  // Replace with the client's international WhatsApp number (digits only, no + or spaces)
-  whatsappNumber: '923000000000',
-  whatsappDisplay: '+92 300 000 0000',
+  email: 'Collabra061@gmail.com',
+  // International WhatsApp number (digits only, no + or spaces)
+  whatsappNumber: '923198352738',
+  whatsappDisplay: '+92 319 8352738',
   whatsappDefaultMessage:
     "Hi COLLABRA, I'd love to discuss an influencer collaboration or brand campaign.",
   // Optional: set VITE_INQUIRY_ENDPOINT in .env to wire direct POST JSON submissions
   inquiryEndpoint: import.meta.env.VITE_INQUIRY_ENDPOINT || '',
   socials: [
-    { label: 'Instagram', href: 'https://instagram.com' },
+    { label: 'Instagram', href: 'https://www.instagram.com/collabra.official' },
     { label: 'TikTok', href: 'https://tiktok.com' },
     { label: 'LinkedIn', href: 'https://linkedin.com' },
   ],
